@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRStore - Top Up Mobile Legends</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #d32f2f;
+            --primary-dark: #9a0007;
+            --secondary: #212121;
+            --accent: #ffd700;
+            --text: #ffffff;
+            --text-secondary: #cccccc;
+            --bg-gradient: linear-gradient(135deg, #9a0007 0%, #212121 100%);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Meteor Animation */
+        .meteor {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px var(--accent);
+            z-index: 1;
+            opacity: 0;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(33, 33, 33, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            height: 40px;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(to right, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .topup-btn {
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .topup-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .topup-btn:hover::before {
+            left: 100%;
+        }
+
+        .topup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(211, 47, 47, 0.6);
+        }
+
+        /* Banner Styles */
+        .banner-section {
+            margin: 20px auto;
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            height: 300px;
+        }
+
+        .banner-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .banner-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .banner-slide.active {
+            opacity: 1;
+        }
+
+        .banner-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .banner-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .banner-dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+        }
+
+        .banner-controls {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .banner-control {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .banner-control:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: scale(1.1);
+        }
+
+        /* Category Filter */
+        .category-filter {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
+        .category-filter::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .category-filter::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .filter-btn {
+            background: rgba(33, 33, 33, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-btn img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.3);
+        }
+
+        /* Hero Grid */
+        .hero-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            margin: 10px auto;
+            border-radius: 2px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .hero-card {
+            background: rgba(33, 33, 33, 0.7);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary);
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .hero-card:hover .hero-image {
+            transform: scale(1.1);
+        }
+
+        .hero-name {
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        /* Hero Detail Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--secondary);
+            border-radius: 15px;
+            max-width: 900px;
+            margin: 50px auto;
+            position: relative;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        .hero-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-detail-header {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .hero-detail-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.7);
+        }
+
+        .hero-detail-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        }
+
+        .hero-detail-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .hero-detail-role {
+            display: inline-block;
+            background: var(--primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .hero-detail-body {
+            padding: 20px;
+        }
+
+        .video-section {
+            margin-top: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            margin-bottom: 20px;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .skill-section {
+            margin-top: 20px;
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .skill-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+        }
+
+        .skill-image {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+        }
+
+        .skill-name {
+            padding: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .skill-description {
+            padding: 0 8px 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .skin-section {
+            margin-top: 20px;
+        }
+
+        .skin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .skin-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .skin-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+        }
+
+        .skin-image {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .skin-name {
+            padding: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px 0;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(211, 47, 47, 0.4);
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .hero-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+            
+            .hero-detail {
+                flex-direction: row;
+            }
+            
+            .hero-detail-header {
+                width: 40%;
+                height: auto;
+            }
+            
+            .hero-detail-body {
+                width: 60%;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .banner-section {
+                height: 200px;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .skill-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Meteor Animation -->
+    <div id="meteor-container"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="https://lrstore.id/assets/logo/lrstorerebranding.png" alt="LRStore Logo">
+                    <h1>LRSTORE</h1>
+                </div>
+                <a href="https://www.lrstore.id" class="topup-btn" target="_blank">
+                    <i class="fas fa-bolt"></i>
+                    TOP UP SEKARANG
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Section -->
+    <section class="banner-section">
+        <div class="banner-container">
+            <div class="banner-slide active" style="background-image: url('https://lrstore.id/assets/banner/Artboard%201.png');"></div>
+            <div class="banner-slide" style="background-image: url('https://lrstore.id/assets/banner/Artboard%202.png');"></div>
+            <div class="banner-slide" style="background-image: url('https://lrstore.id/assets/banner/Artboard%203.png');"></div>
+            
+            <div class="banner-controls">
+                <button class="banner-control prev-banner">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="banner-control next-banner">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="banner-nav">
+                <div class="banner-dot active"></div>
+                <div class="banner-dot"></div>
+                <div class="banner-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Category Filter -->
+        <div class="category-filter">
+            <button class="filter-btn active" data-role="all">
+                <img src="https://akmweb.youngjoygame.com/web/gms/image/0e8ef38f82a0d76110465e3cd2933ed3.png" alt="All">
+                Semua Hero
+            </button>
+            <button class="filter-btn" data-role="tank">
+                <i class="fas fa-shield-alt"></i>
+                Tank
+            </button>
+            <button class="filter-btn" data-role="fighter">
+                <i class="fas fa-fist-raised"></i>
+                Fighter
+            </button>
+            <button class="filter-btn" data-role="assassin">
+                <i class="fas fa-user-secret"></i>
+                Assassin
+            </button>
+            <button class="filter-btn" data-role="mage">
+                <i class="fas fa-hat-wizard"></i>
+                Mage
+            </button>
+            <button class="filter-btn" data-role="marksman">
+                <i class="fas fa-crosshairs"></i>
+                Marksman
+            </button>
+            <button class="filter-btn" data-role="support">
+                <i class="fas fa-hands-helping"></i>
+                Support
+            </button>
+        </div>
+
+        <!-- Hero Grid -->
+        <section class="hero-section">
+            <h2 class="section-title">HERO MOBILE LEGENDS</h2>
+            <div class="hero-grid" id="hero-grid">
+                <!-- Hero cards will be generated by JavaScript -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Hero Detail Modal -->
+    <div class="modal" id="hero-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="hero-detail">
+                <div class="hero-detail-header">
+                    <img class="hero-detail-bg" id="detail-bg" src="" alt="Hero Background">
+                    <div class="hero-detail-info">
+                        <h2 class="hero-detail-name" id="detail-name">Hero Name</h2>
+                        <span class="hero-detail-role" id="detail-role">Role</span>
+                    </div>
+                </div>
+                <div class="hero-detail-body">
+                    <h3>Deskripsi Hero</h3>
+                    <p id="detail-description">Deskripsi hero akan ditampilkan di sini.</p>
+                    
+                    <div class="video-section">
+                        <h3>Gameplay</h3>
+                        <div class="video-container" id="video-container">
+                            <!-- Video will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <div class="skill-section">
+                        <h3>Skill Hero</h3>
+                        <div class="skill-grid" id="skill-grid">
+                            <!-- Skill cards will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="skin-section">
+                        <h3>Skin Tersedia</h3>
+                        <div class="skin-grid" id="skin-grid">
+                            <!-- Skin cards will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="social-links">
+                    <a href="#" class="social-link">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+                <p class="copyright">© 2023 LRSTORE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hero Data - Expanded with more heroes and corrected images
+        const heroes = [
+            // Tank Heroes
+            { 
+                name: "Chip", 
+                role: "tank", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_85e15c66733cab7d8d73f7f725f31f1e.png", 
+                description: "Chip adalah hero tank dengan kemampuan kontrol yang kuat.",
+                videoId: "dQw4w9WgXcQ", // Placeholder video ID
+                skills: [
+                    { name: "Passive - Iron Will", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Meningkatkan pertahanan saat HP rendah." },
+                    { name: "Skill 1 - Shield Bash", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Memberikan damage dan stun singkat." },
+                    { name: "Skill 2 - Taunt", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Memaksa musuh menyerang Chip." },
+                    { name: "Ultimate - Unbreakable", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Menjadi kebal terhadap damage untuk waktu singkat." }
+                ]
+            },
+            { 
+                name: "Fredrinn", 
+                role: "tank", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_3f574825bd9192094f047a4abc6d5d05.png", 
+                description: "Fredrinn adalah hero tank dengan kemampuan bertahan tinggi.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Stone Skin", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Mengurangi damage yang diterima." },
+                    { name: "Skill 1 - Boulder Toss", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Melempar batu ke arah musuh." },
+                    { name: "Skill 2 - Earth Shield", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Membuat perisai yang menyerap damage." },
+                    { name: "Ultimate - Mountain Crash", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Melompat ke area dan memberikan knock-up." }
+                ]
+            },
+            { 
+                name: "Edith", 
+                role: "tank", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_352f65059bc1180ae0fc066003d628e0.png", 
+                description: "Edith adalah hero tank dengan kemampuan unik untuk melindungi tim.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Guardian Spirit", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Memberikan shield kepada rekan tim yang HP-nya rendah." },
+                    { name: "Skill 1 - Protective Barrier", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Membuat barrier yang mengurangi damage masuk." },
+                    { name: "Skill 2 - Divine Intervention", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Menyelamatkan rekan tim dari kondisi berbahaya." },
+                    { name: "Ultimate - Celestial Protection", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Memberikan immunity kepada seluruh tim untuk waktu singkat." }
+                ]
+            },
+            { 
+                name: "Gloo", 
+                role: "tank", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage_1_9_642/100_8b401d50920f2359060a9c7a3c833df1.png", 
+                description: "Gloo adalah hero tank dengan kemampuan area control yang luas.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Sticky", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Skill dasar memberikan slow effect." },
+                    { name: "Skill 1 - Goo Splash", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Melemparkan bola lendir yang melambatkan musuh." },
+                    { name: "Skill 2 - Stretch", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Memperpanjang jangkauan serangan." },
+                    { name: "Ultimate - Mega Goo", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Mengeluarkan area lendir besar yang memperlambat musuh." }
+                ]
+            },
+            // Fighter Heroes
+            { 
+                name: "Kalea", 
+                role: "fighter", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage_1_9_64/100_9c5f2904026ba88b7aba8c9b2722f4ad.png", 
+                description: "Kalea adalah hero fighter dengan kemampuan serangan cepat.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Swift Strikes", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Serangan dasar semakin cepat setelah menggunakan skill." },
+                    { name: "Skill 1 - Blade Dash", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Melakukan dash ke depan sambil menyerang." },
+                    { name: "Skill 2 - Whirlwind", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Berputar dan memberikan damage area." },
+                    { name: "Ultimate - Final Blow", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Memberikan damage besar kepada satu target." }
+                ]
+            },
+            { 
+                name: "Alucard", 
+                role: "fighter", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_6b5570b0e557e36501b4228fcdfcf164.png", 
+                description: "Alucard adalah hero fighter dengan lifesteal yang tinggi.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Pursuit", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Meningkatkan damage setelah menggunakan skill." },
+                    { name: "Skill 1 - Groundsplitter", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Melompat ke lokasi dan memberikan damage." },
+                    { name: "Skill 2 - Whirling Smash", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Berputar dan menyerang musuh di sekitarnya." },
+                    { name: "Ultimate - Fission Wave", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Mengeluarkan gelombang energy yang memberikan damage." }
+                ]
+            },
+            // Assassin Heroes
+            { 
+                name: "Nolan", 
+                role: "assassin", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_0495066df0d828c149e7fe89aa63078b.png", 
+                description: "Nolan adalah hero assassin dengan mobilitas tinggi.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Shadow Step", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Dapat berpindah melalui unit." },
+                    { name: "Skill 1 - Phantom Strike", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Menyerang target dengan cepat." },
+                    { name: "Skill 2 - Shadow Clone", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Membuat clone yang menyerang musuh." },
+                    { name: "Ultimate - Death Mark", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Memberikan mark yang meledak setelah beberapa detik." }
+                ]
+            },
+            { 
+                name: "Gusion", 
+                role: "assassin", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_82dbd20a7d0f274520895007898199e0.png", 
+                description: "Gusion adalah hero assassin dengan combo skill yang cepat.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Dagger Specialist", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Skill dasar melempar dagger yang dapat dikumpulkan." },
+                    { name: "Skill 1 - Sword Spike", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Melempar dagger ke arah musuh." },
+                    { name: "Skill 2 - Shadowblade Slaughter", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Bergerak cepat dan menyerang musuh dengan dagger." },
+                    { name: "Ultimate - Incandescence", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Menghasilkan area damage besar di sekitar Gusion." }
+                ]
+            },
+            // Mage Heroes
+            { 
+                name: "Lunox", 
+                role: "mage", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_566636fa333651ef67931deade4eef84.png", 
+                description: "Lunox adalah hero mage dengan dual form light and dark.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Dreamland Twist", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Dapat beralih antara mode Light dan Dark." },
+                    { name: "Skill 1 - Chaos Assault", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Menembakkan energy gelap ke musuh." },
+                    { name: "Skill 2 - Cosmic Blast", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Menembakkan energy terang yang memberikan heal." },
+                    { name: "Ultimate - Power of Order", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Mengubah bentuk dan meningkatkan kemampuan." }
+                ]
+            },
+            // Marksman Heroes
+            { 
+                name: "Claude", 
+                role: "marksman", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_5168f0a54304b2f20f976a1ffa96e1dc.png", 
+                description: "Claude adalah hero marksman dengan monkey companion yang unik.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Dexter", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Monyet Dexter membantu Claude dalam pertempuran." },
+                    { name: "Skill 1 - Art of Thievery", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Mencuri movement speed dan attack speed musuh." },
+                    { name: "Skill 2 - Battle Mirror Image", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Membuat mirror image yang menyerang musuh." },
+                    { name: "Ultimate - Blazing Duet", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Claude dan Dexter menyerang bersama dengan damage tinggi." }
+                ]
+            },
+            // Support Heroes
+            { 
+                name: "Angela", 
+                role: "support", 
+                image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_a815a3adad8df99481700c84abaf3c41.png", 
+                description: "Angela adalah hero support yang dapat menempel pada hero lain.",
+                videoId: "dQw4w9WgXcQ",
+                skills: [
+                    { name: "Passive - Smart Heart", image: "https://via.placeholder.com/100x100/333333/ffffff?text=Passive", description: "Skill healing Angela lebih efektif pada HP rendah." },
+                    { name: "Skill 1 - Love Waves", image: "https://via.placeholder.com/100x100/990000/ffffff?text=Skill+1", description: "Mengirimkan gelombang cinta yang memberikan heal." },
+                    { name: "Skill 2 - Puppet-on-a-String", image: "https://via.placeholder.com/100x100/0066cc/ffffff?text=Skill+2", description: "Mengontrol musuh dengan string untuk waktu singkat." },
+                    { name: "Ultimate - Heartguard", image: "https://via.placeholder.com/100x100/663399/ffffff?text=Ultimate", description: "Menempel pada hero lain dan memberikan shield besar." }
+                ]
+            }
+        ];
+
+        // Skin Data - Expanded with more skins
+        const skins = {
+            "Chip": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_85e15c66733cab7d8d73f7f725f31f1e.png" },
+                { name: "Cyber Guardian", image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Fredrinn": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_3f574825bd9192094f047a4abc6d5d05.png" },
+                { name: "Dragon Knight", image: "https://images.unsplash.com/photo-1579546929662-711aa81148cf?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" },
+                { name: "Ice Lord", image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Edith": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_352f65059bc1180ae0fc066003d628e0.png" },
+                { name: "Celestial Protector", image: "https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" },
+                { name: "Battle Angel", image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Gloo": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage_1_9_642/100_8b401d50920f2359060a9c7a3c833df1.png" },
+                { name: "Slime King", image: "https://images.unsplash.com/photo-1614732414444-096e5f1122d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Kalea": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage_1_9_64/100_9c5f2904026ba88b7aba8c9b2722f4ad.png" },
+                { name: "Blade Dancer", image: "https://images.unsplash.com/photo-1519677100203-a0e668c92439?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Alucard": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_6b5570b0e557e36501b4228fcdfcf164.png" },
+                { name: "Demon Hunter", image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" },
+                { name: "Child of the Fall", image: "https://images.unsplash.com/photo-1505506874110-6a7a69069a08?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Nolan": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_0495066df0d828c149e7fe89aa63078b.png" },
+                { name: "Shadow Assassin", image: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Gusion": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_82dbd20a7d0f274520895007898199e0.png" },
+                { name: "Cyber Ops", image: "https://images.unsplash.com/photo-1535223289827-42f1e9919769?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" },
+                { name: "Cadet", image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Lunox": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_566636fa333651ef67931deade4eef84.png" },
+                { name: "Ash Blossom", image: "https://images.unsplash.com/photo-1513001900722-370f803f498d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" },
+                { name: "Dream Weaver", image: "https://images.unsplash.com/photo-1579546929662-711aa81148cf?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Claude": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_5168f0a54304b2f20f976a1ffa96e1dc.png" },
+                { name: "Blazing West", image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" },
+                { name: "KOF Collaboration", image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ],
+            "Angela": [
+                { name: "Default Skin", image: "https://akmweb.youngjoygame.com/web/svnres/img/mlbb/homepage/100_a815a3adad8df99481700c84abaf3c41.png" },
+                { name: "V.E.N.O.M. Pupil", image: "https://images.unsplash.com/photo-1513001900722-370f803f498d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" },
+                { name: "S.T.U.N. Specialist", image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=400&q=80" }
+            ]
+        };
+
+        // DOM Elements
+        const heroGrid = document.getElementById('hero-grid');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const heroModal = document.getElementById('hero-modal');
+        const closeModal = document.getElementById('close-modal');
+        const detailName = document.getElementById('detail-name');
+        const detailRole = document.getElementById('detail-role');
+        const detailDescription = document.getElementById('detail-description');
+        const detailBg = document.getElementById('detail-bg');
+        const videoContainer = document.getElementById('video-container');
+        const skillGrid = document.getElementById('skill-grid');
+        const skinGrid = document.getElementById('skin-grid');
+
+        // Banner Elements
+        const bannerSlides = document.querySelectorAll('.banner-slide');
+        const bannerDots = document.querySelectorAll('.banner-dot');
+        const prevBanner = document.querySelector('.prev-banner');
+        const nextBanner = document.querySelector('.next-banner');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render all heroes initially
+            renderHeroes(heroes);
+            
+            // Initialize banner
+            initBanner();
+            
+            // Initialize meteor animation
+            initMeteors();
+            
+            // Add event listeners
+            setupEventListeners();
+        });
+
+        // Render Heroes
+        function renderHeroes(heroList) {
+            heroGrid.innerHTML = '';
+            
+            heroList.forEach(hero => {
+                const heroCard = document.createElement('div');
+                heroCard.className = 'hero-card';
+                heroCard.setAttribute('data-role', hero.role);
+                
+                heroCard.innerHTML = `
+                    <img src="${hero.image}" alt="${hero.name}" class="hero-image">
+                    <div class="hero-name">${hero.name}</div>
+                `;
+                
+                heroCard.addEventListener('click', () => openHeroDetail(hero));
+                heroGrid.appendChild(heroCard);
+            });
+        }
+
+        // Filter Heroes by Role
+        function filterHeroes(role) {
+            if (role === 'all') {
+                renderHeroes(heroes);
+            } else {
+                const filteredHeroes = heroes.filter(hero => hero.role === role);
+                renderHeroes(filteredHeroes);
+            }
+        }
+
+        // Open Hero Detail Modal
+        function openHeroDetail(hero) {
+            detailName.textContent = hero.name;
+            detailRole.textContent = hero.role.charAt(0).toUpperCase() + hero.role.slice(1);
+            detailDescription.textContent = hero.description;
+            detailBg.src = hero.image;
+            
+            // Clear previous content
+            videoContainer.innerHTML = '';
+            skillGrid.innerHTML = '';
+            skinGrid.innerHTML = '';
+            
+            // Add YouTube video
+            const videoIframe = document.createElement('iframe');
+            videoIframe.src = `https://www.youtube.com/embed/${hero.videoId}`;
+            videoIframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+            videoIframe.allowFullscreen = true;
+            videoContainer.appendChild(videoIframe);
+            
+            // Add skills
+            if (hero.skills) {
+                hero.skills.forEach(skill => {
+                    const skillCard = document.createElement('div');
+                    skillCard.className = 'skill-card';
+                    
+                    skillCard.innerHTML = `
+                        <img src="${skill.image}" alt="${skill.name}" class="skill-image">
+                        <div class="skill-name">${skill.name}</div>
+                        <div class="skill-description">${skill.description}</div>
+                    `;
+                    
+                    skillGrid.appendChild(skillCard);
+                });
+            } else {
+                skillGrid.innerHTML = '<p>Informasi skill belum tersedia.</p>';
+            }
+            
+            // Add skins if available
+            if (skins[hero.name]) {
+                skins[hero.name].forEach(skin => {
+                    const skinCard = document.createElement('div');
+                    skinCard.className = 'skin-card';
+                    
+                    skinCard.innerHTML = `
+                        <img src="${skin.image}" alt="${skin.name}" class="skin-image">
+                        <div class="skin-name">${skin.name}</div>
+                    `;
+                    
+                    skinGrid.appendChild(skinCard);
+                });
+            } else {
+                skinGrid.innerHTML = '<p>Tidak ada skin tersedia untuk hero ini.</p>';
+            }
+            
+            heroModal.style.display = 'block';
+        }
+
+        // Initialize Banner
+        function initBanner() {
+            let currentSlide = 0;
+            const totalSlides = bannerSlides.length;
+            
+            // Auto change banner every 11 seconds
+            setInterval(() => {
+                changeBanner((currentSlide + 1) % totalSlides);
+            }, 11000);
+            
+            // Manual controls
+            prevBanner.addEventListener('click', () => {
+                changeBanner((currentSlide - 1 + totalSlides) % totalSlides);
+            });
+            
+            nextBanner.addEventListener('click', () => {
+                changeBanner((currentSlide + 1) % totalSlides);
+            });
+            
+            // Dot controls
+            bannerDots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    changeBanner(index);
+                });
+            });
+            
+            function changeBanner(index) {
+                bannerSlides[currentSlide].classList.remove('active');
+                bannerDots[currentSlide].classList.remove('active');
+                
+                currentSlide = index;
+                
+                bannerSlides[currentSlide].classList.add('active');
+                bannerDots[currentSlide].classList.add('active');
+            }
+        }
+
+        // Initialize Meteor Animation
+        function initMeteors() {
+            const meteorContainer = document.getElementById('meteor-container');
+            
+            setInterval(() => {
+                createMeteor();
+            }, 1000);
+            
+            function createMeteor() {
+                const meteor = document.createElement('div');
+                meteor.className = 'meteor';
+                
+                // Random position and animation
+                const startX = Math.random() * window.innerWidth;
+                const startY = -10;
+                const endX = startX + (Math.random() * 200 - 100);
+                const endY = window.innerHeight + 10;
+                const duration = Math.random() * 3 + 2;
+                
+                meteor.style.left = `${startX}px`;
+                meteor.style.top = `${startY}px`;
+                
+                meteorContainer.appendChild(meteor);
+                
+                // Animate meteor
+                meteor.animate([
+                    { transform: `translate(0, 0)`, opacity: 1 },
+                    { transform: `translate(${endX - startX}px, ${endY - startY}px)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'linear'
+                });
+                
+                // Remove meteor after animation
+                setTimeout(() => {
+                    meteor.remove();
+                }, duration * 1000);
+            }
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Filter buttons
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    filterHeroes(button.getAttribute('data-role'));
+                });
+            });
+            
+            // Close modal
+            closeModal.addEventListener('click', () => {
+                heroModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === heroModal) {
+                    heroModal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
